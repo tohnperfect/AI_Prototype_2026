@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ cv.name }} | CV</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='cv.css') }}">
+</head>
+<body>
+
+  <!-- ================= Top navigation bar ================= -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-logo">{{ cv.initials }}</span>
+        <div class="search">
+          <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M21 19.6l-5.1-5.1A7 7 0 1 0 14.5 16l5.1 5.1 1.4-1.5zM5 10a5 5 0 1 1 10 0A5 5 0 0 1 5 10z"/></svg>
+          <input id="searchBox" type="search" placeholder="Search this CV" autocomplete="off">
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="#about" class="nav-item"><span class="ico">👤</span><span>About</span></a>
+        <a href="#experience" class="nav-item"><span class="ico">💼</span><span>Experience</span></a>
+        <a href="#education" class="nav-item"><span class="ico">🎓</span><span>Education</span></a>
+        <a href="#skills" class="nav-item"><span class="ico">🧠</span><span>Skills</span></a>
+        <a href="#publications" class="nav-item"><span class="ico">📄</span><span>Publications</span></a>
+        <button id="themeToggle" class="nav-item as-btn" type="button" title="Dark / light mode"><span class="ico">🌓</span><span>Theme</span></button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- ================= Main column ================= -->
+    <div class="main-col">
+
+      <!-- Profile card -->
+      <section class="card profile" data-search>
+        <div class="cover" {% if cv.cover %}style="background-image: url('{{ url_for('static', filename=cv.cover) }}');"{% endif %}></div>
+        <div class="profile-body">
+          <div class="avatar">
+            <img src="{{ url_for('static', filename=cv.photo) }}" alt="{{ cv.name }}"
+                 onerror="this.remove()">
+            <span>{{ cv.initials }}</span>
+          </div>
+          <div class="profile-row">
+            <div class="profile-info">
+              <h1>{{ cv.name }}</h1>
+              <p class="headline">{{ cv.headline }}</p>
+              <p class="muted small">{{ cv.location }} · <a href="#" id="openContact" class="link">Contact info</a></p>
+              <p class="small link-strong" id="glance">Loading profile…</p>
+            </div>
+            <ul class="affiliations">
+              {% for a in cv.affiliations %}
+              <li><span class="logo sm" style="background: {{ a.color }}">{{ a.logo }}</span>{{ a.name }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+          <div class="actions">
+            <button class="btn primary" id="contactBtn" type="button">Contact</button>
+            <button class="btn outline" id="printBtn" type="button">Save as PDF</button>
+            <button class="btn ghost" id="shareBtn" type="button">Copy link</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- About -->
+      <section class="card" id="about" data-search>
+        <h2>About</h2>
+        <div class="about-text collapsed" id="aboutText">
+          {% for p in cv.about %}<p>{{ p }}</p>{% endfor %}
+        </div>
+        <button class="see-more" id="aboutToggle" type="button">…see more</button>
+      </section>
+
+      <!-- Experience -->
+      <section class="card" id="experience">
+        <h2>Experience</h2>
+        {% for e in cv.experience %}
+        <article class="entry" data-search>
+          <span class="logo" style="background: {{ e.color }}">{{ e.logo }}</span>
+          <div class="entry-body">
+            <h3>{{ e.title }}</h3>
+            <p>{{ e.org }} · {{ e.type }}</p>
+            <p class="muted small">{{ e.period }}</p>
+            <p class="muted small">{{ e.location }}</p>
+            <p class="desc">{{ e.desc }}</p>
+            <p class="small"><strong>Skills:</strong> {{ e.skills | join(' · ') }}</p>
+          </div>
+        </article>
+        {% endfor %}
+      </section>
+
+      <!-- Education -->
+      <section class="card" id="education">
+        <h2>Education</h2>
+        {% for ed in cv.education %}
+        <article class="entry" data-search>
+          <span class="logo" style="background: {{ ed.color }}">{{ ed.logo }}</span>
+          <div class="entry-body">
+            <h3>{{ ed.school }}</h3>
+            <p>{{ ed.degree }}</p>
+            <p class="muted small">{{ ed.period }}</p>
+          </div>
+        </article>
+        {% endfor %}
+      </section>
+
+      <!-- Skills -->
+      <section class="card" id="skills">
+        <div class="card-head">
+          <h2>Skills</h2>
+          <span class="muted small">Click 👍 to endorse</span>
+        </div>
+        <ul class="skills">
+          {% for s in cv.skills %}
+          <li class="skill" data-search data-skill="{{ s }}">
+            <span class="skill-name">{{ s }}</span>
+            <button class="endorse" type="button" aria-pressed="false">👍 <span class="count">0</span></button>
+          </li>
+          {% endfor %}
+        </ul>
+      </section>
+
+      <!-- Publications -->
+      <section class="card" id="publications">
+        <h2>Publications</h2>
+        {% for p in cv.publications %}
+        <article class="entry" data-search>
+          <span class="logo doc">📄</span>
+          <div class="entry-body">
+            <h3>{% if p.link %}<a class="link" href="{{ p.link }}" target="_blank">{{ p.title }}</a>{% else %}{{ p.title }}{% endif %}</h3>
+            <p class="muted">{{ p.venue }}{% if p.year %} · {{ p.year }}{% endif %}</p>
+          </div>
+        </article>
+        {% endfor %}
+      </section>
+
+      <!-- Honors -->
+      <section class="card" id="honors">
+        <h2>Honors &amp; awards</h2>
+        {% for h in cv.honors %}
+        <article class="entry" data-search>
+          <span class="logo doc">🏆</span>
+          <div class="entry-body">
+            <h3>{{ h.title }}</h3>
+            <p class="muted">Issued by {{ h.issuer }} · {{ h.year }}</p>
+          </div>
+        </article>
+        {% endfor %}
+      </section>
+
+      <!-- Courses -->
+      <section class="card" id="courses">
+        <h2>Courses taught</h2>
+        <div class="chips">
+          {% for c in cv.courses %}<span class="chip" data-search>{{ c }}</span>{% endfor %}
+        </div>
+      </section>
+    </div>
+
+    <!-- ================= Side column ================= -->
+    <aside class="side-col">
+      <section class="card side">
+        <h3>Research collaborations</h3>
+        {% for c in cv.collaborations %}
+        <div class="side-item" data-search>
+          <span class="logo sm" style="background: {{ c.color }}">{{ c.logo }}</span>
+          <div><strong>{{ c.name }}</strong><p class="muted small">{{ c.country }}</p></div>
+        </div>
+        {% endfor %}
+      </section>
+
+      <section class="card side">
+        <h3>Profile at a glance</h3>
+        <ul class="stats" id="stats"><li class="muted small">Loading…</li></ul>
+      </section>
+
+      <section class="card side">
+        <h3>Public profile &amp; URL</h3>
+        <p class="muted small break" id="profileUrl"></p>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="footer muted small">
+    Built with Flask · HTML · CSS · JavaScript — AI Prototype, Department of Statistics, KKU
+  </footer>
+
+  <!-- ================= Contact modal ================= -->
+  <div class="modal" id="contactModal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="contactTitle">
+      <div class="modal-head">
+        <h2 id="contactTitle">Contact info</h2>
+        <button class="close" id="closeContact" type="button" aria-label="Close">✕</button>
+      </div>
+      <ul id="contactList" class="contact-list"></ul>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="{{ url_for('static', filename='cv.js') }}"></script>
+</body>
+</html>
